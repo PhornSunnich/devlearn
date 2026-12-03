@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Course — DevLearn SIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen">
+
+<div class="flex flex-col md:flex-row min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
+        <div class="px-6 py-5 border-b border-white/10 flex items-center gap-3">
+            <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">DL</span>
+            <span class="text-lg font-bold tracking-tight">DevLearn SIS</span>
+        </div>
+        <nav class="p-3 space-y-1 flex-1">
+            <a th:href="@{/courses}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
+                <i class="bi bi-journal-code text-base"></i>
+                <span>Courses</span>
+            </a>
+            <a th:href="@{/swagger-ui.html}" target="_blank"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-braces text-base"></i>
+                <span>Swagger API Docs</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-snug">Edit Course</h1>
+                <p class="text-xs text-slate-500">Update course details in DevLearn</p>
+            </div>
+            <a th:href="@{/courses}"
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Courses</span>
+            </a>
+        </header>
+
+        <main class="p-6 max-w-3xl w-full mx-auto">
+            <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+                <div class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-900">Course Details</span>
+                    <span class="font-mono text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-md"
+                          th:text="${course.courseCode}">SB-301</span>
+                </div>
+
+                <div class="p-6">
+                    <form th:action="@{/courses/{id}/edit(id=${course.id})}" method="post" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-6">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+                            <select name="categoryId" required
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.id}"
+                                        th:text="${cat.name}"
+                                        th:selected="${cat.name == course.categoryName}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-6">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Course Code</label>
+                            <input type="text" name="courseCode" th:value="${course.courseCode}" required
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                        </div>
+
+                        <div class="md:col-span-9">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Course Title</label>
+                            <input type="text" name="title" th:value="${course.title}" required
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Credits</label>
+                            <input type="number" name="credits" min="1" max="10" th:value="${course.credits}" required
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                        </div>
+
+                        <div class="md:col-span-12">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Description</label>
+                            <textarea name="description" rows="3" th:text="${course.description}"
+                                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"></textarea>
+                        </div>
+
+                        <div class="md:col-span-12 flex justify-end gap-2 pt-2">
+                            <a th:href="@{/courses}"
+                               class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                Cancel
+                            </a>
+                            <button type="submit"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition cursor-pointer">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Save Changes</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
