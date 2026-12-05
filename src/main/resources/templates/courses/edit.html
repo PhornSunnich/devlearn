@@ -17,10 +17,30 @@
             <span class="text-lg font-bold tracking-tight">DevLearn SIS</span>
         </div>
         <nav class="p-3 space-y-1 flex-1">
+            <a th:href="@{/dashboard}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-speedometer2 text-base"></i>
+                <span>Dashboard</span>
+            </a>
             <a th:href="@{/courses}"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
                 <i class="bi bi-journal-code text-base"></i>
                 <span>Courses</span>
+            </a>
+            <a th:href="@{/categories}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-tags text-base"></i>
+                <span>Categories</span>
+            </a>
+            <a th:href="@{/students}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-people text-base"></i>
+                <span>Students</span>
+            </a>
+            <a th:href="@{/enrollments}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-card-checklist text-base"></i>
+                <span>Enrollments</span>
             </a>
             <a th:href="@{/swagger-ui.html}" target="_blank"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -44,7 +64,30 @@
             </a>
         </header>
 
-        <main class="p-6 max-w-3xl w-full mx-auto">
+        <main class="p-6 max-w-3xl w-full mx-auto space-y-4">
+            <!-- Flash Alerts -->
+            <div th:if="${successMessage}" id="flashAlert"
+                 class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-xs">
+                <div class="flex items-center gap-2.5">
+                    <i class="bi bi-check-circle-fill text-emerald-600 text-base"></i>
+                    <span class="font-medium" th:text="${successMessage}">Action completed successfully.</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 cursor-pointer">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div th:if="${errorMessage}" id="flashErrorAlert"
+                 class="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-xs">
+                <div class="flex items-center gap-2.5">
+                    <i class="bi bi-exclamation-triangle-fill text-red-600 text-base"></i>
+                    <span class="font-medium" th:text="${errorMessage}">Something went wrong.</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-900 cursor-pointer">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
             <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
                 <div class="px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
                     <span class="text-sm font-bold text-slate-900">Course Details</span>

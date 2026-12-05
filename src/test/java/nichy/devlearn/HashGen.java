@@ -6,7 +6,7 @@ public class HashGen {
 
     public static void main(String[] args) {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        String rawPassword = "Admin@1234";
+        String rawPassword = "Student@1234";
         String hash = encoder.encode(rawPassword);
 
         System.out.println("Raw password : " + rawPassword);

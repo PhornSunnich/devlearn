@@ -6,9 +6,9 @@ import nichy.devlearn.dto.CategoryResponse;
 import nichy.devlearn.entity.Category;
 import nichy.devlearn.exception.ResourceNotFoundException;
 import nichy.devlearn.repository.CategoryRepository;
+import nichy.devlearn.repository.CourseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
 @Service
@@ -17,9 +17,10 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final CourseRepository courseRepository;
 
     public List<CategoryResponse> getAllCategories() {
-        return categoryRepository.findAll()
+        return categoryRepository.findAllByOrderByIdDesc()
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -33,12 +34,17 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse createCategory(CategoryRequest request) {
-        Category category = new Category();
-        category.setName(request.name().trim());
-        category.setDescription(request.description() != null ? request.description().trim() : null);
+        String name = request.name().trim();
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new IllegalArgumentException("Category already exists: " + name);
+        }
 
-        Category saved = categoryRepository.save(category);
-        return toResponse(saved);
+        Category category = Category.builder()
+                .name(name)
+                .description(request.description() != null ? request.description().trim() : null)
+                .build();
+
+        return toResponse(categoryRepository.save(category));
     }
 
     @Transactional
@@ -46,11 +52,15 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
 
-        category.setName(request.name().trim());
+        String name = request.name().trim();
+        if (!category.getName().equalsIgnoreCase(name) && categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new IllegalArgumentException("Category already exists: " + name);
+        }
+
+        category.setName(name);
         category.setDescription(request.description() != null ? request.description().trim() : null);
 
-        Category updated = categoryRepository.save(category);
-        return toResponse(updated);
+        return toResponse(categoryRepository.save(category));
     }
 
     @Transactional
@@ -58,14 +68,14 @@ public class CategoryService {
         if (!categoryRepository.existsById(id)) {
             throw new ResourceNotFoundException("Category not found with id: " + id);
         }
+        if (courseRepository.existsByCategoryId(id)) {
+            throw new IllegalArgumentException("Cannot delete category because courses are still assigned to it.");
+        }
         categoryRepository.deleteById(id);
     }
 
-    private CategoryResponse toResponse(Category category) {
-        return new CategoryResponse(
-                category.getId(),
-                category.getName(),
-                category.getDescription()
-        );
+    private CategoryResponse toResponse(Category c) {
+        return new CategoryResponse(c.getId(), c.getName(), c.getDescription());
     }
 }
+

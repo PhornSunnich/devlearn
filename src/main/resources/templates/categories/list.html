@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categories — DevLearn SIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen">
+
+<div class="flex flex-col md:flex-row min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
+        <div class="px-6 py-5 border-b border-white/10 flex items-center gap-3">
+            <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">DL</span>
+            <span class="text-lg font-bold tracking-tight">DevLearn SIS</span>
+        </div>
+
+        <nav class="p-3 space-y-1 flex-1">
+            <a th:href="@{/dashboard}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-speedometer2 text-base"></i>
+                <span>Dashboard</span>
+            </a>
+            <a th:href="@{/courses}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-journal-code text-base"></i>
+                <span>Courses</span>
+            </a>
+            <a th:href="@{/categories}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
+                <i class="bi bi-tags text-base"></i>
+                <span>Categories</span>
+            </a>
+            <a th:href="@{/students}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-people text-base"></i>
+                <span>Students</span>
+            </a>
+            <a th:href="@{/enrollments}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-card-checklist text-base"></i>
+                <span>Enrollments</span>
+            </a>
+            <a th:href="@{/swagger-ui.html}" target="_blank"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-braces text-base"></i>
+                <span>Swagger API Docs</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-slate-100 bg-transparent border border-slate-600 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sign Out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-snug">Course Categories</h1>
+                <p class="text-xs text-slate-500">Organize academic tracks and departments</p>
+            </div>
+            <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-lg">
+                <i class="bi bi-person-circle text-blue-600 text-sm"></i>
+                <span sec:authentication="name">admin</span>
+            </div>
+        </header>
+
+        <main class="p-6 max-w-6xl w-full mx-auto space-y-6">
+            <!-- Flash Alerts -->
+            <div th:if="${successMessage}"
+                 class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-xs">
+                <div class="flex items-center gap-2.5">
+                    <i class="bi bi-check-circle-fill text-emerald-600 text-base"></i>
+                    <span class="font-medium" th:text="${successMessage}">Success</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 cursor-pointer">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div th:if="${errorMessage}"
+                 class="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-xs">
+                <div class="flex items-center gap-2.5">
+                    <i class="bi bi-exclamation-triangle-fill text-red-600 text-base"></i>
+                    <span class="font-medium" th:text="${errorMessage}">Error</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-900 cursor-pointer">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Add New Category Card (ADMIN ONLY) -->
+            <div sec:authorize="hasRole('ADMIN')" class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+                <div class="px-6 py-3.5 border-b border-slate-200 flex items-center gap-2">
+                    <i class="bi bi-plus-circle-fill text-blue-600"></i>
+                    <h2 class="text-sm font-bold text-slate-900">Add New Category</h2>
+                </div>
+                <div class="p-6">
+                    <form th:action="@{/categories}" method="post" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Category Name</label>
+                            <input type="text" name="name" placeholder="e.g. Cloud & DevOps" required
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                        </div>
+
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Description</label>
+                            <input type="text" name="description" placeholder="Optional category description"
+                                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+                        </div>
+
+                        <div class="md:col-span-3 flex items-end">
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition cursor-pointer">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Add Category</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Categories Table Card -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+                <div class="px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-tags-fill text-blue-600"></i>
+                        <h2 class="text-sm font-bold text-slate-900">All Categories</h2>
+                        <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full"
+                              th:text="${#lists.size(categories)}">3</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <th class="px-4 py-3 w-16">ID</th>
+                            <th class="px-4 py-3 w-64">Name</th>
+                            <th class="px-4 py-3">Description</th>
+                            <th class="px-4 py-3 text-right w-44">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+                                No categories found. Add your first category above.
+                            </td>
+                        </tr>
+                        <tr th:each="cat : ${categories}" class="hover:bg-slate-50/80 transition">
+                            <td class="px-4 py-3.5 font-semibold text-slate-500" th:text="${cat.id}">1</td>
+                            <td class="px-4 py-3.5">
+                                <span class="inline-block text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full"
+                                      th:text="${cat.name}">Backend Engineering</span>
+                            </td>
+                            <td class="px-4 py-3.5 text-slate-600"
+                                th:text="${cat.description != null && !cat.description.isEmpty() ? cat.description : '—'}">—</td>
+                            <td class="px-4 py-3.5 text-right">
+                                <div sec:authorize="hasRole('ADMIN')" class="inline-flex items-center gap-2">
+                                    <a th:href="@{/categories/{id}/edit(id=${cat.id})}"
+                                       class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                    <form th:action="@{/categories/{id}/delete(id=${cat.id})}" method="post" class="m-0 inline"
+                                          onsubmit="return confirm('Delete this category?');">
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition cursor-pointer">
+                                            <i class="bi bi-trash"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                                <span sec:authorize="!hasRole('ADMIN')" class="text-xs text-slate-400 italic">View only</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

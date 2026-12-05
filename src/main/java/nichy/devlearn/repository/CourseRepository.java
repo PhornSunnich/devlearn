@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
     boolean existsByCourseCode(String courseCode);
+    boolean existsByCategoryId(Long id);
     List<Course> findAllByOrderByIdDesc();
 }
