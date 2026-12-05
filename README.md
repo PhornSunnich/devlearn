@@ -48,7 +48,7 @@
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repository-url>
+git clone <https://github.com/PhornSunnich/devlearn.git>
 cd DevLearn
 
 ### 2. Create the Application Database (`devlearn_db`)
