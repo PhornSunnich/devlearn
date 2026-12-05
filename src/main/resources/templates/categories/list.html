@@ -20,6 +20,11 @@
         </div>
 
         <nav class="p-3 space-y-1 flex-1">
+            <a th:href="@{/dashboard}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-speedometer2 text-base"></i>
+                <span>Dashboard</span>
+            </a>
             <a th:href="@{/courses}"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                 <i class="bi bi-journal-code text-base"></i>
@@ -29,6 +34,16 @@
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
                 <i class="bi bi-tags text-base"></i>
                 <span>Categories</span>
+            </a>
+            <a th:href="@{/students}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-people text-base"></i>
+                <span>Students</span>
+            </a>
+            <a th:href="@{/enrollments}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-card-checklist text-base"></i>
+                <span>Enrollments</span>
             </a>
             <a th:href="@{/swagger-ui.html}" target="_blank"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -85,8 +100,8 @@
                 </button>
             </div>
 
-            <!-- Add New Category Card -->
-            <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <!-- Add New Category Card (ADMIN ONLY) -->
+            <div sec:authorize="hasRole('ADMIN')" class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
                 <div class="px-6 py-3.5 border-b border-slate-200 flex items-center gap-2">
                     <i class="bi bi-plus-circle-fill text-blue-600"></i>
                     <h2 class="text-sm font-bold text-slate-900">Add New Category</h2>
@@ -152,7 +167,7 @@
                             <td class="px-4 py-3.5 text-slate-600"
                                 th:text="${cat.description != null && !cat.description.isEmpty() ? cat.description : '—'}">—</td>
                             <td class="px-4 py-3.5 text-right">
-                                <div class="inline-flex items-center gap-2">
+                                <div sec:authorize="hasRole('ADMIN')" class="inline-flex items-center gap-2">
                                     <a th:href="@{/categories/{id}/edit(id=${cat.id})}"
                                        class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
                                         <i class="bi bi-pencil-square"></i>
@@ -167,6 +182,7 @@
                                         </button>
                                     </form>
                                 </div>
+                                <span sec:authorize="!hasRole('ADMIN')" class="text-xs text-slate-400 italic">View only</span>
                             </td>
                         </tr>
                         </tbody>

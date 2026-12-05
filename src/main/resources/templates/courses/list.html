@@ -84,6 +84,7 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
+
             <!-- Summary KPI Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
@@ -100,8 +101,8 @@
                 </div>
             </div>
 
-            <!-- Add New Course Card -->
-            <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <!-- Add New Course Card (ADMIN ONLY — hidden for ROLE_USER / ROLE_STUDENT) -->
+            <div sec:authorize="hasRole('ADMIN')" class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
                 <div class="px-6 py-3.5 border-b border-slate-200 flex items-center gap-2">
                     <i class="bi bi-plus-circle-fill text-blue-600"></i>
                     <h2 class="text-sm font-bold text-slate-900">Add New Course</h2>
@@ -182,7 +183,7 @@
                         <tbody class="divide-y divide-slate-200 text-sm">
                         <tr th:if="${#lists.isEmpty(courses)}">
                             <td colspan="6" class="px-4 py-8 text-center text-slate-500">
-                                No courses found. Add your first course above.
+                                No courses found.
                             </td>
                         </tr>
                         <tr th:each="c : ${courses}" class="hover:bg-slate-50/80 transition">
@@ -201,7 +202,7 @@
                                       th:text="${c.credits + ' Credits'}">3 Credits</span>
                             </td>
                             <td class="px-4 py-3.5 text-right">
-                                <div class="inline-flex items-center gap-2">
+                                <div sec:authorize="hasRole('ADMIN')" class="inline-flex items-center gap-2">
                                     <a th:href="@{/courses/{id}/edit(id=${c.id})}"
                                        class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
                                         <i class="bi bi-pencil-square"></i>
@@ -216,6 +217,7 @@
                                         </button>
                                     </form>
                                 </div>
+                                <span sec:authorize="!hasRole('ADMIN')" class="text-xs text-slate-400 italic">View only</span>
                             </td>
                         </tr>
                         </tbody>
