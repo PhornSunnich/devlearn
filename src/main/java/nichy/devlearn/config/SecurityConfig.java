@@ -39,33 +39,42 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public & static resources
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
-                        // Swagger UI (អាចដាក់ authenticated ឬ hasRole('ADMIN') តាមតម្រូវការ)
+
+                        // Swagger UI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").authenticated()
 
-                        // GET (View) សម្រាប់ទាំង ADMIN, USER, STUDENT ដែលបាន Login
+                        // GET (View) for ADMIN, USER, STUDENT
                         .requestMatchers(HttpMethod.GET, "/", "/dashboard", "/courses", "/categories", "/students", "/enrollments")
                         .hasAnyRole("ADMIN", "USER", "STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasAnyRole("ADMIN", "USER", "STUDENT")
 
-                        // Create / Update / Delete (Web & REST API) ផ្តាច់មុខសម្រាប់ ROLE_ADMIN
+                        // Admin-only edit pages (if mapped under GET)
+                        .requestMatchers(HttpMethod.GET, "/**/edit")
+                        .hasRole("ADMIN")
+
+                        // Create / Update / Delete (Web & REST API) strictly for ROLE_ADMIN
                         .requestMatchers(HttpMethod.POST, "/courses/**", "/categories/**", "/students/**", "/enrollments/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
+                        .requestMatchers(HttpMethod.DELETE, "/courses/**", "/categories/**", "/students/**", "/enrollments/**")
                         .hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
+                        .loginPage("/login")
                         .defaultSuccessUrl("/dashboard", true)
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
                         .permitAll()
                 );
 
