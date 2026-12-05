@@ -12,7 +12,7 @@
 
 | Categories Management | Students Directory |
 | :---: | :---: |
-| ![Categories](docs/screenshots/categories.png) | ![Students](docs/screenshots/students.png) |
+| ![Categories](docs/screenshots/categories.png) | ![Students](docs/screenshots/students-enrollments.png) |
 
 ---
 
