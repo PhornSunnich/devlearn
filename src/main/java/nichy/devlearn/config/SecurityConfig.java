@@ -43,24 +43,29 @@ public class SecurityConfig {
                         // Swagger UI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").authenticated()
 
+                        // Admin-only Activity Logs
+                        .requestMatchers("/activity-logs/**", "/api/activity-logs/**").hasRole("ADMIN")
+
                         // GET (View) for ADMIN, USER, STUDENT
                         .requestMatchers(HttpMethod.GET, "/", "/dashboard", "/courses", "/categories", "/students", "/enrollments")
                         .hasAnyRole("ADMIN", "USER", "STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasAnyRole("ADMIN", "USER", "STUDENT")
 
-                        // Admin-only edit pages (if mapped under GET)
+                        // Admin-only edit pages
                         .requestMatchers(HttpMethod.GET, "/**/edit")
                         .hasRole("ADMIN")
 
                         // Create / Update / Delete (Web & REST API) strictly for ROLE_ADMIN
-                        .requestMatchers(HttpMethod.POST, "/courses/**", "/categories/**", "/students/**", "/enrollments/**")
+                        .requestMatchers(HttpMethod.POST, "/courses/**", "/categories/**", "/students/**", "/enrollments/**",
+                                "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/courses/**", "/categories/**", "/students/**", "/enrollments/**")
+                        .requestMatchers(HttpMethod.DELETE, "/courses/**", "/categories/**", "/students/**", "/enrollments/**",
+                                "/api/courses/**", "/api/categories/**", "/api/students/**", "/api/enrollments/**")
                         .hasRole("ADMIN")
 
                         .anyRequest().authenticated()

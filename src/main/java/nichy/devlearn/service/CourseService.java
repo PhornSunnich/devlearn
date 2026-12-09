@@ -20,6 +20,7 @@ public class CourseService {
 
     private final CourseRepository courseRepository;
     private final CategoryRepository categoryRepository;
+    private final ActivityLogService activityLogService;
 
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
@@ -40,30 +41,72 @@ public class CourseService {
 
     @Transactional
     public CourseResponse createCourse(CourseRequest request) {
-        if (courseRepository.existsByCourseCode(request.courseCode())) {
-            throw new IllegalArgumentException("Course code already exists: " + request.courseCode());
+        String code = request.courseCode().trim().toUpperCase();
+        if (courseRepository.existsByCourseCode(code)) {
+            throw new IllegalArgumentException("Course code already exists: " + code);
         }
 
         Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.categoryId()));
 
-        Course course = Course.builder()
+        Course saved = courseRepository.save(Course.builder()
                 .category(category)
-                .courseCode(request.courseCode().trim().toUpperCase())
+                .courseCode(code)
                 .title(request.title().trim())
                 .credits(request.credits())
                 .description(request.description())
-                .build();
+                .build());
 
-        return toResponse(courseRepository.save(course));
+        activityLogService.log(
+                "CREATE",
+                "COURSE",
+                String.valueOf(saved.getId()),
+                "Created course " + saved.getCourseCode() + " - " + saved.getTitle()
+        );
+
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public CourseResponse updateCourse(Long id, CourseRequest request) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.categoryId()));
+
+        course.setCategory(category);
+        course.setCourseCode(request.courseCode().trim().toUpperCase());
+        course.setTitle(request.title().trim());
+        course.setCredits(request.credits());
+        course.setDescription(request.description());
+
+        Course saved = courseRepository.save(course);
+
+        activityLogService.log(
+                "UPDATE",
+                "COURSE",
+                String.valueOf(saved.getId()),
+                "Updated course " + saved.getCourseCode() + " - " + saved.getTitle()
+        );
+
+        return toResponse(saved);
     }
 
     @Transactional
     public void deleteCourse(Long id) {
-        if (!courseRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Course not found with id: " + id);
-        }
-        courseRepository.deleteById(id);
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+
+        String summary = course.getCourseCode() + " - " + course.getTitle();
+        courseRepository.delete(course);
+
+        activityLogService.log(
+                "DELETE",
+                "COURSE",
+                String.valueOf(id),
+                "Deleted course " + summary
+        );
     }
 
     private CourseResponse toResponse(Course course) {
@@ -76,22 +119,5 @@ public class CourseService {
                 course.getCredits(),
                 course.getDescription()
         );
-    }
-
-    @Transactional
-    public CourseResponse updateCourse(Long id, CourseRequest request) {
-        Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
-
-        Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.categoryId()));
-
-        course.setCategory(category);
-        course.setCourseCode(request.courseCode().trim());
-        course.setTitle(request.title().trim());
-        course.setCredits(request.credits());
-        course.setDescription(request.description());
-
-        return toResponse(courseRepository.save(course));
     }
 }
