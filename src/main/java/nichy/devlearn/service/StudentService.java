@@ -17,6 +17,7 @@ import java.util.List;
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final ActivityLogService activityLogService;
 
     public List<StudentResponse> getAllStudents() {
         return studentRepository.findAllByOrderByIdDesc()
@@ -52,6 +53,13 @@ public class StudentService {
                 .yearLevel(req.yearLevel())
                 .build());
 
+        activityLogService.log(
+                "CREATE",
+                "STUDENT",
+                String.valueOf(saved.getId()),
+                "Registered student " + saved.getStudentCode() + " (" + saved.getFullName() + ")"
+        );
+
         return toResponse(saved);
     }
 
@@ -77,15 +85,32 @@ public class StudentService {
         s.setProgram(req.program().trim());
         s.setYearLevel(req.yearLevel());
 
-        return toResponse(studentRepository.save(s));
+        Student saved = studentRepository.save(s);
+
+        activityLogService.log(
+                "UPDATE",
+                "STUDENT",
+                String.valueOf(saved.getId()),
+                "Updated student " + saved.getStudentCode() + " (" + saved.getFullName() + ")"
+        );
+
+        return toResponse(saved);
     }
 
     @Transactional
     public void deleteStudent(Long id) {
-        if (!studentRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Student not found with id: " + id);
-        }
-        studentRepository.deleteById(id);
+        Student s = studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+
+        String summary = s.getStudentCode() + " (" + s.getFullName() + ")";
+        studentRepository.delete(s);
+
+        activityLogService.log(
+                "DELETE",
+                "STUDENT",
+                String.valueOf(id),
+                "Deleted student " + summary
+        );
     }
 
     private void validateYearLevel(Integer yearLevel) {

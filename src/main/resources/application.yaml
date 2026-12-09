@@ -59,7 +59,10 @@ management:
         include: health,info
 
 # Logging (set org.springframework.security to DEBUG while troubleshooting login)
+# Logging (writes to both console and logs/devlearn-activity.log)
 logging:
+  file:
+    name: logs/devlearn-activity.log
   level:
     root: INFO
     nichy.devlearn: DEBUG

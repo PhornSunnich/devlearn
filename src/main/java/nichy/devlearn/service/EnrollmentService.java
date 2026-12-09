@@ -24,6 +24,7 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
+    private final ActivityLogService activityLogService;
 
     public List<EnrollmentResponse> getAllEnrollments() {
         return enrollmentRepository.findAllByOrderByIdDesc()
@@ -50,6 +51,13 @@ public class EnrollmentService {
                 .status(req.status() != null ? req.status() : EnrollmentStatus.ENROLLED)
                 .build());
 
+        activityLogService.log(
+                "CREATE",
+                "ENROLLMENT",
+                String.valueOf(saved.getId()),
+                "Enrolled " + student.getStudentCode() + " in " + course.getCourseCode() + " (" + saved.getStatus() + ")"
+        );
+
         return toResponse(saved);
     }
 
@@ -57,16 +65,37 @@ public class EnrollmentService {
     public EnrollmentResponse updateStatus(Long id, EnrollmentStatus status) {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found with id: " + id));
+        EnrollmentStatus previousStatus = enrollment.getStatus();
         enrollment.setStatus(status);
-        return toResponse(enrollmentRepository.save(enrollment));
+
+        Enrollment saved = enrollmentRepository.save(enrollment);
+
+        activityLogService.log(
+                "UPDATE",
+                "ENROLLMENT",
+                String.valueOf(saved.getId()),
+                "Changed enrollment status for " + saved.getStudent().getStudentCode()
+                        + " in " + saved.getCourse().getCourseCode()
+                        + " from " + previousStatus + " to " + status
+        );
+
+        return toResponse(saved);
     }
 
     @Transactional
     public void deleteEnrollment(Long id) {
-        if (!enrollmentRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Enrollment not found with id: " + id);
-        }
-        enrollmentRepository.deleteById(id);
+        Enrollment enrollment = enrollmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found with id: " + id));
+
+        String summary = enrollment.getStudent().getStudentCode() + " from " + enrollment.getCourse().getCourseCode();
+        enrollmentRepository.delete(enrollment);
+
+        activityLogService.log(
+                "DELETE",
+                "ENROLLMENT",
+                String.valueOf(id),
+                "Removed enrollment of " + summary
+        );
     }
 
     private EnrollmentResponse toResponse(Enrollment e) {

@@ -32,6 +32,9 @@
             <a th:href="@{/enrollments}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                 <i class="bi bi-card-checklist text-base"></i><span>Enrollments</span>
             </a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/activity-logs}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="bi bi-journal-text text-base"></i><span>Activity Logs</span>
+            </a>
             <a th:href="@{/swagger-ui.html}" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
                 <i class="bi bi-braces text-base"></i><span>Swagger API Docs</span>
             </a>

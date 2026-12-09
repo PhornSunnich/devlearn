@@ -9,6 +9,7 @@ import nichy.devlearn.repository.CategoryRepository;
 import nichy.devlearn.repository.CourseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
@@ -18,6 +19,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final CourseRepository courseRepository;
+    private final ActivityLogService activityLogService;
 
     public List<CategoryResponse> getAllCategories() {
         return categoryRepository.findAllByOrderByIdDesc()
@@ -39,12 +41,19 @@ public class CategoryService {
             throw new IllegalArgumentException("Category already exists: " + name);
         }
 
-        Category category = Category.builder()
+        Category saved = categoryRepository.save(Category.builder()
                 .name(name)
                 .description(request.description() != null ? request.description().trim() : null)
-                .build();
+                .build());
 
-        return toResponse(categoryRepository.save(category));
+        activityLogService.log(
+                "CREATE",
+                "CATEGORY",
+                String.valueOf(saved.getId()),
+                "Created category '" + saved.getName() + "'"
+        );
+
+        return toResponse(saved);
     }
 
     @Transactional
@@ -60,22 +69,39 @@ public class CategoryService {
         category.setName(name);
         category.setDescription(request.description() != null ? request.description().trim() : null);
 
-        return toResponse(categoryRepository.save(category));
+        Category saved = categoryRepository.save(category);
+
+        activityLogService.log(
+                "UPDATE",
+                "CATEGORY",
+                String.valueOf(saved.getId()),
+                "Updated category '" + saved.getName() + "'"
+        );
+
+        return toResponse(saved);
     }
 
     @Transactional
     public void deleteCategory(Long id) {
-        if (!categoryRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Category not found with id: " + id);
-        }
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
+
         if (courseRepository.existsByCategoryId(id)) {
             throw new IllegalArgumentException("Cannot delete category because courses are still assigned to it.");
         }
-        categoryRepository.deleteById(id);
+
+        String name = category.getName();
+        categoryRepository.delete(category);
+
+        activityLogService.log(
+                "DELETE",
+                "CATEGORY",
+                String.valueOf(id),
+                "Deleted category '" + name + "'"
+        );
     }
 
     private CategoryResponse toResponse(Category c) {
         return new CategoryResponse(c.getId(), c.getName(), c.getDescription());
     }
 }
-
